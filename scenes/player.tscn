@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3 uid="uid://dkvrc5kyp6sxk"]
+
+[ext_resource type="Script" uid="uid://dr7bnw0ojekgo" path="res://player.gd" id="1_3vyb7"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_g2els"]
+
+[node name="player" type="CharacterBody3D"]
+script = ExtResource("1_3vyb7")
+
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("CylinderShape3D_g2els")
+
+[node name="camera" type="Node3D" parent="."]
+
+[node name="Camera3D" type="Camera3D" parent="camera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.637948, 0)
