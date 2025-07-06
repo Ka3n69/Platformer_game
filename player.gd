@@ -2,18 +2,19 @@ extends CharacterBody3D
 @onready var head: Node3D = $camera
 @export var sensitivity = 0.03
 @onready var camera:Camera3D=  $camera/Camera3D
-
+#var camera_angle_x: Vector3 =  camera.rotation_degrees
+#var camera_angle_y: Vector3 = head.rotation_degrees
 
 const SPRINT_SPEED = 10
 var speed = 0
 const WALK_SPEED = 5.0
 const JUMP_VELOCITY = 4.5
-
+var jump_counter
 #bob_variables
 var BOB_freq = 2.0
 var BOB_amp = 0.07
 var t_bob = 0.0
-
+var initial_pos = position
 #fov_variables
 const BASE_FOV = 75
 const FOV_CHANGE = 1.5
@@ -21,6 +22,7 @@ const FOV_CHANGE = 1.5
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	jump_counter = 0
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
@@ -36,9 +38,12 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	# Handle jump.
-	if Input.is_action_just_pressed("jump") and is_on_floor():
+	# Handle jump (and double jump)
+	if is_on_floor():
+		jump_counter = 1
+	if Input.is_action_just_pressed("jump") and jump_counter<=3 :
 		velocity.y = JUMP_VELOCITY
+		jump_counter += 1 
 	#Handle sprint
 	if Input.is_action_pressed("sprint"):
 		speed = SPRINT_SPEED
@@ -49,24 +54,33 @@ func _physics_process(delta: float) -> void:
 	
 	# Get the input direction and handle the movement/deceleration.
 	# As good practice, you should replace UI actions with custom gameplay actions.
+	
 	var input_dir := Input.get_vector("left", "right", "forward", "backward")
+	print(input_dir)
 	var direction := (head.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	if is_on_floor():
-		if direction:
-			velocity.x = direction.x * speed
-			velocity.z = direction.z * speed
-		else:
-			velocity.x = 0
-			velocity.z = 0
+	#if is_on_floor():
+	if direction:
+		velocity.x = direction.x * speed
+		velocity.z = direction.z * speed
 	else:
-		velocity.x = lerp(velocity.x, direction.x * speed,delta * 2.0 )
-		velocity.z = lerp(velocity.z, direction.z * speed,delta * 2.0 )
+		velocity.x = 0
+		velocity.z = 0
+	#else:
+		#velocity.x = lerp(velocity.x, direction.x * speed,delta * 2.0 )
+		#velocity.z = lerp(velocity.z, direction.z * speed,delta * 2.0 )
 
 		
 	#head_bob
 	#here is on floor returns 1 or 0 depending on if player is on floor or not 
 	t_bob += delta * velocity.length() * float(is_on_floor())
 	camera.transform.origin = _headbob(t_bob)
+	#dash
+	if Input.is_action_just_pressed("dash"):
+		if direction:
+			velocity.x = direction.x * 1000
+			velocity.y = direction.z * 1000
+
+	
 	move_and_slide()
 	
 	#fov_change

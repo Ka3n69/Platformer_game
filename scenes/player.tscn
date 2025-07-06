@@ -16,3 +16,5 @@ shape = SubResource("CylinderShape3D_g2els")
 
 [node name="Camera3D" type="Camera3D" parent="camera"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.637948, 0)
+
+[node name="dash_timer" type="Timer" parent="."]
